@@ -1,0 +1,44 @@
+name: dbt CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dbt
+        run: |
+          pip install dbt-core==1.12.8 dbt-bigquery==1.12.5
+
+      - name: Install dbt packages
+        run: dbt deps
+
+      - name: Configure dbt profile
+        run: |
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml <<'EOF'
+          taxi_dbt:
+            target: ci
+            outputs:
+              ci:
+                type: bigquery
+                method: oauth
+                project: kestra-sandbox-519009
+                dataset: zoomcamp_ci
+                location: europe-west2
+                threads: 4
+          EOF
+
+      - name: Validate dbt project
+        run: dbt parse
