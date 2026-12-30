@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: raw
+    database: kestra-sandbox-519009
+    schema: zoomcamp
+    tables:
+      - name: yellow_tripdata
